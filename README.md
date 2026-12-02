@@ -31,6 +31,16 @@ ask-my-notes/
 
 ## Setup
 
+### Requirements
+
+- **Python 3.9 or newer.** Older versions fail on the type hints used in the code. Check with `python3 --version`.
+- **An OpenAI API key with billing set up.** Create one at https://platform.openai.com/api-keys and add credit under Settings → Billing. API usage is billed separately from ChatGPT Plus. Indexing a few hundred notes and asking questions usually costs cents.
+- **Postgres with pgvector**, either local Docker or Supabase (see step 2).
+
+This is a local, single-user app: each person runs their own copy with their own key, database and vault. Don't point two vaults at the same database, or each will see the other's notes.
+
+> **Before you index, read [Privacy](#privacy).** Every indexed note is sent to OpenAI, and any password or key in your notes can be read back through the chat.
+
 ### 1. Install
 
 ```bash
@@ -90,4 +100,12 @@ Open http://localhost:8501.
 
 ## Privacy
 
-The chunks retrieved for each question, and every note you index, are sent to OpenAI. Put anything you don't want to send in a folder listed in `VAULT_EXCLUDE`. This app has no login. Run it locally and don't deploy it publicly, because anyone with the URL could query your notes.
+- **What goes to OpenAI:** the full text of every note you index (to build embeddings), plus the chunks retrieved for each question.
+- **Anything in the index can be read back through the chat.** If a note contains a password or API key, asking about that note will return it verbatim. Keep credentials in a password manager, not your vault.
+- **Keep sensitive notes out** by listing their folders in `VAULT_EXCLUDE` in `.env`, e.g. `VAULT_EXCLUDE=Private,Templates,Finance`. Excluded folders are never read or sent anywhere. If you exclude a folder after indexing, run `python -m src.ingest` again and its notes are removed from the database.
+- **No login.** Run the app locally and don't deploy it publicly, because anyone with the URL could query your notes.
+
+## Limitations
+
+- Only `.md` files are indexed. PDFs, images, Canvas files and text inside attachments are ignored.
+- Very broad questions ("what do I have notes about?") often find nothing, because retrieval matches questions against specific passages. Ask about a topic, person, project or decision instead.
