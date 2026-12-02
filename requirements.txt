@@ -1,0 +1,7 @@
+streamlit
+openai
+psycopg2-binary
+pgvector
+numpy
+python-dotenv
+pyyaml
